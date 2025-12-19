@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>veldig hemmelig gave</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-red: #b30000; /* Brightened slightly for contrast on black */
+            --gold: #c5a059;
+            --black: #0a0a0a;
+            --white: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Lato', sans-serif;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* Snow Canvas */
+        #snow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Splash Screen */
+        #splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1.2s ease, transform 1.2s ease;
+            cursor: pointer;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        #splash h2 {
+            font-family: 'Cinzel', serif;
+            font-weight: 400;
+            letter-spacing: 5px;
+            color: var(--white);
+            border-bottom: 1px solid var(--white);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+        }
+
+        .open-button {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+        }
+
+        /* Main Content Container */
+        .content {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: center;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 2s ease;
+            box-sizing: border-box;
+        }
+
+        .revealed .content {
+            opacity: 1;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            color: var(--white); /* Changed to white */
+            margin-bottom: 40px;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        .menu-container {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 0;
+        }
+
+        .course {
+            margin-bottom: 80px;
+        }
+
+        .course-label {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+      .dish-image {
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+            margin: 0 auto 25px auto;
+            display: block;
+            
+            /* Organic, hand-drawn shape */
+            border: 2px solid var(--gold);
+            border-radius: 60% 40% 70% 30% / 40% 50% 60% 45%;
+            
+            /* Soft glow to match the gold theme */
+            box-shadow: 0 0 15px rgba(197, 160, 89, 0.2);
+            
+            /* Animation to make it "dynamic" */
+            animation: morphing 8s ease-in-out infinite;
+            transition: transform 0.5s ease;
+        }
+
+        .dish-image:hover {
+            transform: scale(1.02);
+        }
+
+        /* This keyframe subtly shifts the border-radius to look organic */
+        @keyframes morphing {
+            0% {
+                border-radius: 60% 40% 70% 30% / 40% 50% 60% 45%;
+            }
+            50% {
+                border-radius: 40% 60% 35% 65% / 55% 40% 55% 60%;
+            }
+            100% {
+                border-radius: 60% 40% 70% 30% / 40% 50% 60% 45%;
+            }
+        }
+
+        .dish-name {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.4rem, 5vw, 1.8rem);
+            color: var(--white); /* Changed to white */
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
+
+        .description {
+            font-style: italic;
+            font-weight: 300;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9); /* High contrast white */
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .footer {
+            margin-top: 60px;
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            letter-spacing: 5px;
+            font-size: 1.2rem;
+        }
+
+        .hidden {
+            opacity: 0 !important;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .content {
+                padding: 40px 15px;
+            }
+            .course {
+                margin-bottom: 60px;
+            }
+            .menu-container {
+                padding: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow"></canvas>
+
+    <div id="splash" onclick="reveal()">
+<h1>Til Martine og Vegard</h2>
+        <h2>Åpne pakken</h2>
+        <div class="open-button">[ Trykk her ]</div>
+    </div>
+
+    <div class="content">
+        <h1>Middag i Solvollvegen!</h1>
+	<h3>en gang på nyåret...</h3>
+        <br>
+        <div class="menu-container">
+            <div class="course">
+                <div class="course-label">Forrett</div>
+                <img src="1.png" alt="Forrett" class="dish-image">
+                <div class="dish-name">Arancini</div>
+                <p class="description">Friterte boller av kremet risotto med sitron- og hvitvinssaus</p>
+            </div>
+
+            <div class="course">
+                <div class="course-label">Hovedrett</div>
+                <img src="2.png" alt="Hovedrett" class="dish-image">
+                <div class="dish-name">Lasagne</div>
+                <p class="description">Lasagne med hjemmelaget pasta og en sopp-basert ragu.</p>
+            </div>
+
+            <div class="course" style="margin-bottom: 0;">
+                <div class="course-label">Dessert</div>
+                <img src="3.png" alt="Dessert" class="dish-image">
+                <div class="dish-name">Bakte epler</div>
+                <p class="description">Bakte eplebåter i lønnesirup og kanel. Servert med vaniljekrem.
+</p>
+            </div>
+        </div>
+
+        <div class="footer">God jul fra Tollef og Kristine (og Irene som sannsynligvis vil sabotere på kjøkkenet)</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let width, height, flakes = [];
+
+        function initSnow() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            flakes = [];
+            const count = width < 600 ? 70 : 150; // Fewer flakes on mobile for performance
+            for (let i = 0; i < count; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 3 + 1,
+                    d: Math.random() * 1
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+            ctx.beginPath();
+            for (let i = 0; i < flakes.length; i++) {
+                let f = flakes[i];
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            moveSnow();
+        }
+
+        function moveSnow() {
+            for (let i = 0; i < flakes.length; i++) {
+                let f = flakes[i];
+                f.y += Math.pow(f.d, 2) + 0.8;
+                f.x += Math.sin(f.d) * 0.5;
+                if (f.y > height) {
+                    flakes[i] = { x: Math.random() * width, y: 0, r: f.r, d: f.d };
+                }
+            }
+        }
+
+        function animate() {
+            drawSnow();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        animate();
+
+        function reveal() {
+            document.getElementById('splash').classList.add('hidden');
+            document.body.classList.add('revealed');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
